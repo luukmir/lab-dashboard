@@ -1,36 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Lab Dashboard (`lab-dashboard`)
 
-## Getting Started
+研究室の出退勤・滞在時間・作業メモを日々記録し、連続登校ストリークや年間ヒートマップとして可視化する Web ダッシュボードです。
 
-First, run the development server:
+Next.js（App Router / Server Actions）＋ Prisma ＋ PostgreSQL で構成されており、打刻データはそのまま PostgreSQL に蓄積されるため、[`obsidian-bridge`](https://github.com/luukmir/obsidian-bridge) と連携して Obsidian のデイリーノートへ自動反映することもできます。
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## 主な機能
+
+- **ワンクリック出退勤打刻＆作業メモ（Server Actions）**
+  - 出勤時・退勤時に任意の作業メモを添えて打刻でき、滞在時間（分）を自動算出して保存します。
+  - 在室中は「本日の滞在時間」および累計滞在時間に現在の経過時間がリアルタイム反映されます。
+- **祝日対応の平日連続ストリーク計算**
+  - [`@liha-labs/holiday`](https://www.npmjs.com/package/@liha-labs/holiday) を用いて日本の祝日と土日を自動スキップし、平日ベースの連続登校日数を算出します。
+- **登校ヒートマップ（GitHub コントリビューション風）**
+  - `react-calendar-heatmap` により、1 日ごとの滞在時間に応じた 5 段階（0 時間〜9 時間以上）のヒートマップを描画します。
+- **打刻ログの閲覧・編集・削除**
+  - 過去の打刻履歴を一覧テーブルで確認でき、打刻漏れや時刻修正、長文メモの折りたたみ展開・削除に対応しています。
+- **UI / UX**
+  - ライト／ダークモード切替（`next-themes`）、打刻時のコンフェッティ演出（`canvas-confetti`）、Tailwind CSS v4 によるレスポンシブデザイン。
+
+---
+
+## 技術スタック
+
+| レイヤー | 採用技術 |
+| :--- | :--- |
+| **Framework** | Next.js 16 (App Router / Server Actions), React 19, TypeScript |
+| **Styling / UI** | Tailwind CSS v4, Lucide React, `next-themes`, `react-calendar-heatmap`, `canvas-confetti` |
+| **Database / ORM** | PostgreSQL, Prisma 5 (`@prisma/client`) |
+| **Date / Holiday** | `date-fns`, `@liha-labs/holiday` |
+
+---
+
+## データモデル（`prisma/schema.prisma`）
+
+| カラム | 型 | 説明 |
+| :--- | :--- | :--- |
+| `id` | `String` (`cuid`) | 主キー |
+| `date` | `DateTime` (`@db.Date`, unique) | 対象日 |
+| `checkInAt` / `checkOutAt` | `DateTime?` | 出勤・退勤タイムスタンプ |
+| `checkInNote` / `checkOutNote` | `String?` | 出勤・退勤時の作業メモ |
+| `stayMinutes` | `Int` | 滞在時間（分） |
+
+---
+
+## ディレクトリ構成
+
+```text
+lab-dashboard/
+├── app/
+│   ├── page.tsx                 # メインダッシュボード (Server Component)
+│   ├── actions.ts               # 出退勤・編集・削除の Server Actions
+│   └── layout.tsx / globals.css
+├── components/
+│   ├── CheckInCard.tsx          # 出退勤打刻・メモ入力カード
+│   ├── AttendanceHeatmap.tsx    # 滞在時間ヒートマップ
+│   ├── AttendanceLogTable.tsx   # 打刻ログ一覧テーブル
+│   ├── AttendanceLogActions.tsx # ログ編集・削除アクション
+│   ├── ExpandableNote.tsx       # 長文メモ展開コンポーネント
+│   └── ThemeProvider.tsx / ThemeToggle.tsx
+├── lib/
+│   ├── prisma.ts                # Prisma Client シングルトン
+│   └── streak.ts                # 土日・祝日スキップ対応ストリーク算出
+└── prisma/
+    ├── schema.prisma            # Attendance スキーマ定義
+    └── migrations/              # Prisma マイグレーション
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## セットアップ & 起動方法
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 1. 環境変数の設定
 
-## Learn More
+PostgreSQL データベースを用意し、リポジトリルートに `.env` を作成します。
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+DATABASE_URL="postgresql://user:password@localhost:5432/lab_dashboard?schema=public"
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 2. 依存パッケージ導入 & マイグレーション
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm install
+npx prisma migrate deploy
+```
 
-## Deploy on Vercel
+### 3. 起動
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+# 開発サーバ（デフォルト: http://localhost:3005）
+npm run dev
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# 本番ビルド＆起動（デフォルト: http://localhost:3002）
+npm run build
+npm start
+```
+
+※ ログイン認証を持たない個人／ローカルネットワーク向けツールのため、インターネットへ直接公開せず、LAN または Tailscale 経由での利用を前提としています。
