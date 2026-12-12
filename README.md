@@ -22,6 +22,17 @@ Next.js（App Router / Server Actions）＋ Prisma ＋ PostgreSQL で構成さ�
 
 ---
 
+## システム構成
+
+```mermaid
+flowchart LR
+    UI["ブラウザ UI<br/>(CheckInCard / Heatmap / LogTable)"] <-->|"Server Actions & RSC"| NEXT["Next.js 16 App Router<br/>(actions.ts / streak.ts)"]
+    NEXT <-->|"Prisma ORM"| PG["PostgreSQL<br/>(Attendance テーブル)"]
+    PG -.->|"日次自動同期"| OB["obsidian-bridge<br/>(Obsidian デイリーノート)"]
+```
+
+---
+
 ## 技術スタック
 
 | レイヤー | 採用技術 |
@@ -99,3 +110,9 @@ npm start
 ```
 
 ※ ログイン認証を持たない個人／ローカルネットワーク向けツールのため、インターネットへ直接公開せず、LAN または Tailscale 経由での利用を前提としています。
+
+---
+
+## ライセンス
+
+[MIT License](LICENSE)
