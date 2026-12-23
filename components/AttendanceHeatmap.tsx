@@ -1,7 +1,9 @@
 // components/AttendanceHeatmap.tsx
 'use client';
 
+import { useState } from 'react';
 import { addDays, format, startOfWeek } from 'date-fns';
+import { X } from 'lucide-react';
 
 interface RecordItem {
   date: Date;
@@ -13,7 +15,14 @@ interface HeatmapValue {
   count: number;
 }
 
+interface SelectedCell {
+  date: string;
+  hours: number;
+  mins: number;
+}
+
 export function AttendanceHeatmap({ records }: { records: RecordItem[] }) {
+  const [selectedCell, setSelectedCell] = useState<SelectedCell | null>(null);
   const endDate = new Date();
   const lastSunday = startOfWeek(endDate, { weekStartsOn: 0 });
   const weekCount = 16;
@@ -41,7 +50,7 @@ export function AttendanceHeatmap({ records }: { records: RecordItem[] }) {
   };
 
   return (
-    <div className="w-full flex flex-col justify-center overflow-x-auto py-2">
+    <div className="w-full flex flex-col justify-center gap-3 overflow-x-auto py-2">
       <style jsx global>{`
         .attendance-heatmap-cell { width: 100%; aspect-ratio: 1; border-radius: 3px; }
         .attendance-heatmap .color-empty { background: #ebedf0; }
@@ -61,7 +70,7 @@ export function AttendanceHeatmap({ records }: { records: RecordItem[] }) {
           <div className="w-5 shrink-0" />
           <div className="grid min-w-0 flex-1 gap-1" style={{ gridTemplateColumns: `repeat(${weekCount}, minmax(0, 1fr))` }}>
             {weeks.map((week, weekIndex) => (
-              <span key={weekIndex} className="text-[10px] text-zinc-500 dark:text-zinc-400">
+              <span key={weekIndex} className="whitespace-nowrap text-[10px] text-zinc-500 dark:text-zinc-400">
                 {week[0].getDate() <= 7 ? format(week[0], 'M月') : ''}
               </span>
             ))}
@@ -77,17 +86,39 @@ export function AttendanceHeatmap({ records }: { records: RecordItem[] }) {
               const count = valueByDate.get(dateText) ?? 0;
               const hours = Math.floor(count / 60);
               const mins = count % 60;
+              const isSelected = selectedCell?.date === dateText;
+              const label = `${dateText}: 滞在時間 ${hours}時間${mins}分`;
               return (
-                <span
+                <button
                   key={dateText}
-                  className={`attendance-heatmap-cell ${getLevel(count)}`}
-                  title={`${dateText}: 滞在時間 ${hours}時間${mins}分`}
+                  type="button"
+                  onClick={() => setSelectedCell((current) => (current?.date === dateText ? null : { date: dateText, hours, mins }))}
+                  className={`attendance-heatmap-cell block cursor-pointer appearance-none border-0 p-0 touch-manipulation transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${getLevel(count)} ${isSelected ? 'ring-2 ring-emerald-500 ring-offset-1 ring-offset-white dark:ring-offset-zinc-900' : ''}`}
+                  title={label}
+                  aria-label={label}
+                  aria-pressed={isSelected}
                 />
               );
             }))}
           </div>
         </div>
       </div>
+
+      {selectedCell && (
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-300">
+          <span className="font-mono">
+            {selectedCell.date}: 滞在時間 {selectedCell.hours}時間{selectedCell.mins}分
+          </span>
+          <button
+            type="button"
+            onClick={() => setSelectedCell(null)}
+            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-zinc-500 hover:bg-zinc-200 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 touch-manipulation"
+            aria-label="選択を解除"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -13,7 +13,20 @@ interface ThemeContextValue {
 const ThemeContext = React.createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = React.useState<Theme>('light');
+  const [theme, setThemeState] = React.useState<Theme>('light');
+
+  const setTheme = React.useCallback((nextTheme: Theme) => {
+    const root = document.documentElement;
+    root.classList.add('theme-switching');
+    root.classList.toggle('dark', nextTheme === 'dark');
+    window.localStorage.setItem('lab-dashboard-theme', nextTheme);
+    setThemeState(nextTheme);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        root.classList.remove('theme-switching');
+      });
+    });
+  }, []);
 
   React.useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
