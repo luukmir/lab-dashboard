@@ -3,6 +3,8 @@ import prisma from '@/lib/prisma';
 import { calculateWeekdayStreak } from '@/lib/streak';
 import { CheckInCard } from '@/components/CheckInCard';
 import { AttendanceHeatmap } from '@/components/AttendanceHeatmap';
+import { MonthlyStayChart } from '@/components/MonthlyStayChart';
+import { HourlyDistributionChart } from '@/components/HourlyDistributionChart';
 import { AttendanceLogTable } from '@/components/AttendanceLogTable';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Activity, Flame, Clock, CalendarDays, Timer } from 'lucide-react';
@@ -122,6 +124,19 @@ export default async function DashboardPage() {
             <AttendanceHeatmap records={records} />
           </div>
         </div>
+      </div>
+
+      {/* 月別滞在時間 ＆ 入退室時間分布 */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 items-stretch">
+        <MonthlyStayChart
+          records={records}
+          currentMonthKey={todayStr.slice(0, 7)}
+          liveTodayMinutes={todayRecord?.checkOutAt ? 0 : currentStayMinutes}
+        />
+        <HourlyDistributionChart
+          records={records}
+          referenceDateStr={todayStr}
+        />
       </div>
 
       {/* 直近の打刻ログ */}
