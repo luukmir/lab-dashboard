@@ -7,7 +7,8 @@ import { MonthlyStayChart } from '@/components/MonthlyStayChart';
 import { HourlyDistributionChart } from '@/components/HourlyDistributionChart';
 import { AttendanceLogTable } from '@/components/AttendanceLogTable';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { Activity, Flame, Clock, CalendarDays, Timer } from 'lucide-react';
+import { LabIcon } from '@/components/LabIcon';
+import { Flame, Clock, CalendarDays, Timer } from 'lucide-react';
 import type { Attendance } from '@prisma/client';
 
 export const dynamic = 'force-dynamic';
@@ -39,9 +40,7 @@ export default async function DashboardPage() {
       <header className="flex flex-col gap-3.5 sm:gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-4 sm:pb-5 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm shadow-emerald-600/25 dark:bg-emerald-500 dark:text-zinc-950">
-              <Activity className="h-5 w-5" strokeWidth={2.5} aria-hidden="true" />
-            </div>
+            <LabIcon className="h-10 w-10 shrink-0 drop-shadow-xs" />
             <div className="min-w-0">
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 truncate">Lab Dashboard</h1>
               <p className="mt-0.5 text-xs font-medium tracking-wide text-zinc-500 dark:text-zinc-400">研究室ログ</p>
